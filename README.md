@@ -8,7 +8,12 @@
   <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.13-4263eb" alt="Version 1.0.13"></a>
   <img src="https://img.shields.io/badge/Zotero-10.0.7%2B-CC2936" alt="Zotero 10.0.7 and later in the 10.0 series">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
+  <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
+  <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero/downloads.svg" alt="GitHub release asset downloads"></a>
+  <a href="https://zotero-chinese.com/plugins/"><img src="https://img.shields.io/badge/Zotero%20中文社区-已收录-4263eb" alt="Listed in the Zotero Chinese Community plugin store"></a>
 </p>
+
+<p align="center"><sub>评级由独立第三方 Zotero Plugins 提供，点击徽章查看当前报告；下载量统计 GitHub Release 文件的累计下载次数，包含更新与重复下载，不代表独立用户数。</sub></p>
 
 <p align="center">
   <a href="#功能演示">功能演示</a> &nbsp; / &nbsp;
@@ -21,6 +26,8 @@
 Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句标记研究动机、问题、洞察、方案、结果与局限，用持续显示的页边标签梳理论文结构，再将原文、评论和译文整理为 Markdown 阅读笔记。
 
 你可以自己判断每一句的作用，也可以先让 AI 筛选全文，再逐条审核。选句、分类、评论和翻译都在同一个阅读器中完成。
+
+如果 Folio 对你的阅读有帮助，欢迎在 [GitHub 仓库](https://github.com/panhh0804/folio-zotero) 点击 **Star**，支持项目并方便以后找到它。
 
 ![Folio 在 Zotero 阅读器中的语义高亮、页边标签与浮动面板](docs/media/overview.png)
 
@@ -128,6 +135,8 @@ Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句�
 导出的是已经生成的译文，不会在导出时额外发起翻译请求。
 
 ## 安装
+
+Folio 已收录于 [Zotero 中文社区插件商店](https://zotero-chinese.com/plugins/)（搜索 **Folio** 或 **知页**），也可在 [Zotero Plugins](https://zoteroplugins.org/p/folio-zotero) 查看评级报告和下载入口。中文社区的收录数据由 [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper) 维护。
 
 当前版本 **1.0.13**，支持清单范围为 **Zotero 10.0.7 及以上的 10.0.x 版本**。已测试环境为 macOS / Zotero 10.0.7；其他平台尚未验证。
 

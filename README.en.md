@@ -8,7 +8,12 @@
   <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.13-4263eb" alt="Version 1.0.13"></a>
   <img src="https://img.shields.io/badge/Zotero-10.0.7%2B-CC2936" alt="Zotero 10.0.7 and later in the 10.0 series">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
+  <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
+  <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero/downloads.svg" alt="GitHub release asset downloads"></a>
+  <a href="https://zotero-chinese.com/plugins/"><img src="https://img.shields.io/badge/Zotero%20中文社区-已收录-4263eb" alt="Listed in the Zotero Chinese Community plugin store"></a>
 </p>
+
+<p align="center"><sub>The grade is provided by the independent Zotero Plugins project; click the badge for the current report. Downloads count all GitHub release asset downloads, including updates and repeat downloads, rather than unique users.</sub></p>
 
 <p align="center">
   <a href="#see-it-in-action">See it in action</a> &nbsp; / &nbsp;
@@ -21,6 +26,8 @@
 Folio is a semantic annotation plugin for Zotero. Label key passages as motivations, problems, insights, solutions, results, or limitations directly in the PDF reader. Persistent margin labels help you follow the paper's argument, while Markdown export brings together the original text, your comments, and optional translations.
 
 Annotate passages yourself, or let AI suggest important sentences for you to review. Selection, classification, comments, and translation all stay in the reader.
+
+If Folio helps your reading, consider giving the [GitHub repository](https://github.com/panhh0804/folio-zotero) a **Star** to support the project and find it again later.
 
 ![Folio semantic highlights, persistent margin labels, and floating panel in the Zotero reader](docs/media/overview.png)
 
@@ -128,6 +135,8 @@ Click Export notes (`导出笔记`) to create a Markdown file named `阅读笔�
 Export includes translations that have already been generated. It does not make additional translation requests.
 
 ## Installation
+
+Folio is listed in the [Zotero Chinese Community plugin store](https://zotero-chinese.com/plugins/) (search for **Folio** or **知页**). Its [Zotero Plugins page](https://zoteroplugins.org/p/folio-zotero) also provides a grade report and download links. The Chinese community listing uses catalog data maintained by [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper).
 
 Current version: **1.0.13**. The plugin manifest supports **Zotero 10.0.7 and later releases in the 10.0.x series**. Tested on macOS with Zotero 10.0.7; other platforms have not been verified.
 
