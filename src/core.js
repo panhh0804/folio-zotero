@@ -8,15 +8,211 @@ var FolioCore = (() => {
     ['RSLT','Results','实验结果','#5FB236','实验验证、性能指标、消融与泛化结论'],
     ['LIMT','Limitation','研究局限','#A28AE5','方法限制、适用边界和实验不足']
   ].map(([id,name,label,color,definition]) => ({id,name,label,color,definition}));
+  let language='zh-CN';
+  const english = {
+  "Folio 语义标注": "Folio semantic annotations",
+  "收起为小窗": "Collapse",
+  "关闭 Folio": "Close Folio",
+  "调整窗口大小": "Resize panel",
+  "展开": "Expand",
+  "标注": "Annotations",
+  "设置": "Settings",
+  "自定义标注": "Custom annotations",
+  "返回": "Back",
+  "已有标记用于关联原标注，保持不变": "Saved identifiers stay fixed to preserve existing annotation links",
+  "2–10 位英文字母、数字或下划线，以字母开头": "2–10 letters, digits or underscores, starting with a letter",
+  "标记": "Identifier",
+  "标注名称": "Display name",
+  "笔记标题": "Note heading",
+  "选择颜色": "Choose color",
+  "HEX 色号": "HEX color",
+  "颜色": "Color",
+  "分类含义": "Definition",
+  "删除分类": "Delete category",
+  "至少保留一个分类": "Keep at least one category",
+  "保存后移除此分类；已有原文高亮和评论保留": "Remove this category on save; keep existing highlights and comments",
+  "新增标注": "Add category",
+  "自定义分类": "Custom category",
+  "保存": "Save",
+  "标注配置已保存": "Annotation settings saved",
+  "人工标注": "Manual",
+  "AI 自动": "AI automatic",
+  "核心": "Core",
+  "均衡": "Balanced",
+  "完整": "Comprehensive",
+  "只保留核心问题、主要贡献和决定性结论，标注上限约为全文句子的 6%": "Central problem, main contribution and decisive findings; up to about 6% of extracted sentences",
+  "覆盖主要论证、关键方法与代表性证据，标注上限约为全文句子的 12%": "Main argument, key methods and representative evidence; up to about 12% of extracted sentences",
+  "补充重要方法细节、消融、泛化及适用边界，标注上限约为全文句子的 22%": "Also include important details, ablations, generalization and boundaries; up to about 22% of extracted sentences",
+  "分析中…": "Analyzing…",
+  "分析论文": "Analyze paper",
+  "取消分析": "Cancel analysis",
+  "选中文本": "Selected text",
+  "已移除 ": "Removed ",
+  "恢复": "Restore",
+  "分类": "Categories",
+  " 已保存 ": " saved ",
+  " 草稿": " drafts",
+  "页边标签": "Margin labels",
+  "草稿高亮": "Draft highlights",
+  "开启后按高亮颜色显示分类；关闭后只显示明确选择的分类": "Map highlight colors to categories; when off, show only explicitly assigned categories",
+  "颜色绑定": "Color binding",
+  "导出译文": "Export translations",
+  "全部译文": "All translations",
+  "指定译文": "Selected translations",
+  "译文导出范围": "Translation export scope",
+  "仅导出已生成的译文": "Export only translations already generated",
+  "全部来源": "All sources",
+  "待审核": "To review",
+  "人工": "Manual",
+  "批量移除": "Bulk remove",
+  "移除当前 PDF 的 Folio 标注及对应高亮；普通高亮保留，可恢复": "Remove Folio annotations and highlights in this PDF; keep ordinary highlights. Removal can be restored.",
+  "移除 AI 标注": "Remove AI annotations",
+  "移除人工标注": "Remove manual annotations",
+  "移除全部标注": "Remove all annotations",
+  "恢复上次移除": "Restore last removal",
+  "暂无标注": "No annotations",
+  "选择此草稿": "Select this draft",
+  "AI 草稿": "AI draft",
+  "AI 已确认": "AI accepted",
+  "修改分类": "Change category",
+  "接受": "Accept",
+  "拒绝": "Reject",
+  "移除标注": "Remove annotation",
+  "翻译": "Translate",
+  "翻译中…": "Translating…",
+  "收起译文": "Hide translation",
+  "显示译文": "Show translation",
+  "重试翻译": "Retry translation",
+  "正在翻译…": "Translating…",
+  "添加评论…": "Add a comment…",
+  "个人评论": "Personal comment",
+  "保存选中草稿 ": "Save selected drafts ",
+  "导出笔记": "Export notes",
+  "模型": "Model",
+  "Ollama 本地": "Ollama local",
+  "硅基流动": "SiliconFlow",
+  "OpenAI 兼容接口": "OpenAI-compatible API",
+  "模型服务": "Model service",
+  "服务地址（兼容接口填至 /v1）": "Service URL (compatible APIs: end with /v1)",
+  "模型名称": "Model name",
+  "API Key（加密保存，所有 PDF 共用）": "API key (encrypted, shared across PDFs)",
+  "允许向远程服务发送当前论文文本": "Allow sending the current paper text to a remote service",
+  "保存模型设置": "Save model settings",
+  "模型设置已保存": "Model settings saved",
+  "测试连接": "Test connection",
+  "清除已保存的 Key": "Clear saved key",
+  "已清除保存的 API Key": "Saved API key cleared",
+  "分类配置": "Category configuration",
+  "分类配置 JSON": "Category configuration JSON",
+  "应用分类": "Apply categories",
+  "导出配置": "Export configuration",
+  "恢复默认": "Restore defaults",
+  "导入分类 JSON（导入后点击应用）": "Import category JSON (then click Apply)",
+  "请输入有效的模型服务地址": "Enter a valid model service URL",
+  "服务地址只能使用 HTTP(S)，不能含凭据、参数或片段": "Service URLs must use HTTP(S), without credentials, query parameters or fragments",
+  "请先在模型设置中开启“允许向远程服务发送当前论文文本”": "Enable permission to send the current paper text in model settings first",
+  "远程模型地址需要使用 HTTPS": "Remote model URLs must use HTTPS",
+  "请填写模型名称": "Enter a model name",
+  "无法读取已保存的 API Key，请解锁系统钥匙串后重试，或重新填写 Key。": "Cannot read the saved API key. Unlock the system key store or enter your key again.",
+  "API Key 不能包含空格或换行": "API keys cannot contain spaces or line breaks",
+  "API Key 保存失败，请解锁系统钥匙串后重试。": "Could not save the API key. Unlock the system key store and try again.",
+  "请选择要移除的标注来源": "Choose an annotation source to remove",
+  "请等待当前操作完成后再移除标注": "Wait for the current operation before removing annotations",
+  "部分标注不可编辑，未移除任何标注": "Some annotations are read-only. Nothing was removed.",
+  " 条标注及高亮": " annotations and highlights",
+  " 和 ": " and ",
+  " 条草稿": " drafts",
+  "请等待当前操作完成后再恢复": "Wait for the current operation before restoring",
+  "当前 PDF 不可编辑，未执行恢复": "This PDF is read-only. Nothing was restored.",
+  "部分标注不可编辑，未执行恢复": "Some annotations are read-only. Nothing was restored.",
+  "已恢复 ": "Restored ",
+  " 条标注": " annotations",
+  "请等待分析或标注操作完成后再修改分类": "Wait for analysis or annotation operations before changing categories",
+  "正在取消；未完成的分析不会替换草稿。": "Canceling; unfinished analysis will not replace drafts.",
+  "此批注不可编辑": "This annotation is read-only",
+  "接口已响应，但未返回预期的 JSON，请检查模型配置": "The service responded without the expected JSON. Check the model settings.",
+  "连接成功": "Connection successful",
+  "Folio 语义阅读": "Folio semantic reading",
+  "请先在 PDF 中选择文本": "Select text in the PDF first",
+  "已保存 ": "Saved ",
+  " 人工标注": " manual annotation",
+  "当前文献库或 PDF 不可编辑": "This library or PDF is read-only",
+  "分类不存在，请重新选择": "Category no longer exists. Choose another category.",
+  " 条批注": " annotations",
+  "，跳过 ": "; skipped ",
+  " 条重复内容": " duplicates",
+  "分析已取消": "Analysis canceled",
+  "请先填写并保存硅基流动 API Key": "Enter and save your SiliconFlow API key first",
+  "[已隐藏]": "[redacted]",
+  "API Key 无效或已过期": "API key is invalid or expired",
+  "该 Key 没有访问权限": "This key does not have access",
+  "服务地址或模型不存在": "Service URL or model not found",
+  "请求过于频繁或额度不足": "Rate limit or quota exceeded",
+  "模型名称或请求参数不受支持": "Unsupported model name or request parameters",
+  "模型服务暂时不可用": "Model service is temporarily unavailable",
+  "请检查网络、代理和服务地址": "Check the network, proxy and service URL",
+  "模型请求失败（": "Model request failed (",
+  "连接错误": "connection error",
+  "模型输出达到长度限制，未得到完整 JSON，请换用非思考模式或其他模型": "Output limit reached before JSON was complete. Use a non-thinking mode or another model.",
+  "模型未返回正文，请检查模型是否支持非流式 JSON 输出": "The model returned no content. Check support for non-streaming JSON output.",
+  "重新分析会在成功后替换当前未保存草稿。已保存的批注会保留。继续？": "A successful new analysis will replace unsaved drafts. Saved annotations will be kept. Continue?",
+  "正在提取全文及字符坐标…": "Extracting text and character positions…",
+  "PDF 尚未加载完成，请稍后重试": "The PDF is still loading. Try again shortly.",
+  "PDF 尚未加载完成": "The PDF is still loading",
+  "当前 Zotero 的字符坐标接口不兼容，仍可使用人工标注": "This Zotero version does not support the required character positions. Manual annotation is still available.",
+  "提取原文 ": "Extracting text ",
+  " 页": " pages",
+  "没有可定位的文本。扫描版 PDF 需要先在外部完成 OCR。": "No locatable text was found. Run OCR on scanned PDFs first.",
+  "筛选关键句 ": "Selecting key sentences ",
+  " 组": " groups",
+  "模型响应缺少 sentence_ids 数组": "Model response is missing the sentence_ids array",
+  "语义分类 ": "Classifying passages ",
+  "全局去重与筛选…": "Filtering and deduplicating across the paper…",
+  "全局筛选响应缺少 sentence_ids": "Final selection is missing sentence_ids",
+  "分析完成 ": "Analysis complete: ",
+  " 条草稿，请审核后保存": " drafts. Review before saving.",
+  "Folio 导出": "Folio export",
+  "已导出 ": "Exported ",
+  "阅读笔记-": "Reading notes-",
+  "请先启用 Translate for Zotero。": "Enable Translate for Zotero first.",
+  "这条标注没有可翻译的原文。": "This annotation has no text to translate.",
+  "未收到译文，请检查翻译服务设置。": "No translation received. Check the translation service settings.",
+  "分类缩写须为 2–10 位英文字母/数字，且不能重复": "Identifiers must be unique, 2–10 letters, digits or underscores, starting with a letter",
+  "请为每个分类使用不同的 HEX 颜色": "Use a different HEX color for each category",
+  "请填写分类名称和语义定义": "Enter a category name and definition",
+  "模型返回的内容不是有效 JSON，请换用支持 JSON 的模型后重试": "The model did not return valid JSON. Try a model supporting JSON output.",
+  "模型响应缺少 annotations 数组": "Model response is missing the annotations array",
+  "界面语言": "Interface language",
+  "语言": "Language",
+  "研究动机": "Motivation",
+  "研究问题": "Problem",
+  "关键洞察": "Insight",
+  "解决方案": "Solution",
+  "实验结果": "Results",
+  "研究局限": "Limitation",
+  "研究背景、价值，以及为什么值得研究": "Background, value, and motivation for the research",
+  "现有方法的具体不足与待解决挑战": "Specific gaps in existing methods and unresolved challenges",
+  "重要观察、规律与理论发现": "Important observations, patterns, and theoretical findings",
+  "作者提出的架构、算法、机制和训练策略": "Proposed architecture, algorithms, mechanisms, and training strategies",
+  "实验验证、性能指标、消融与泛化结论": "Experimental evidence, metrics, ablations, and generalization findings",
+  "方法限制、适用边界和实验不足": "Limitations, applicability boundaries, and experimental shortcomings"
+};
+
+  function setLanguage(value){language=value==='en-US'?'en-US':'zh-CN';return language;}
+  function t(key){return language==='en-US'?(english[key]??key):key;}
+  function categoryText(category,field){
+    const original=defaults.find(c=>c.id===category.id);
+    return original&&category[field]===original[field]?t(category[field]):category[field];
+  }
   function categories(value) {
-    if (!Array.isArray(value) || !value.length) throw Error('至少保留一个分类');
+    if (!Array.isArray(value) || !value.length) throw Error(t('至少保留一个分类'));
     const ids = new Set(), colors = new Set();
     return value.map(c => {
       const id = String(c.id || '').trim().toUpperCase();
       const color = String(c.color || '').toUpperCase();
-      if (!/^[A-Z][A-Z0-9_]{1,9}$/.test(id) || ids.has(id)) throw Error('分类缩写须为 2–10 位英文字母/数字，且不能重复');
-      if (!/^#[0-9A-F]{6}$/.test(color) || colors.has(color)) throw Error('请为每个分类使用不同的 HEX 颜色');
-      if (!c.name?.trim() || !c.definition?.trim()) throw Error('请填写分类名称和语义定义');
+      if (!/^[A-Z][A-Z0-9_]{1,9}$/.test(id) || ids.has(id)) throw Error(t('分类缩写须为 2–10 位英文字母/数字，且不能重复'));
+      if (!/^#[0-9A-F]{6}$/.test(color) || colors.has(color)) throw Error(t('请为每个分类使用不同的 HEX 颜色'));
+      if (!c.name?.trim() || !c.definition?.trim()) throw Error(t('请填写分类名称和语义定义'));
       ids.add(id); colors.add(color);
       return {id, color, name:c.name.trim(), label:String(c.label || c.name).trim(), definition:c.definition.trim()};
     });
@@ -86,7 +282,7 @@ var FolioCore = (() => {
   }
   function densityInstructions(value) {
     const p=densityProfile(value);
-    return 'Annotation density: '+p.label+'. '+p.rule+' Approximate upper bound: '+Math.round(p.ratio*100)+'% of supplied document sentences in the final annotations. This is a ceiling, not a quota: return fewer or none when evidence is weak. Do not invent missing categories or force equal category counts. Judge semantic importance, not keywords or section titles. Preserve distinct evidence across the paper while merging repeated claims.';
+    return 'Annotation density: '+t(p.label)+'. '+p.rule+' Approximate upper bound: '+Math.round(p.ratio*100)+'% of supplied document sentences in the final annotations. This is a ceiling, not a quota: return fewer or none when evidence is weak. Do not invent missing categories or force equal category counts. Judge semantic importance, not keywords or section titles. Preserve distinct evidence across the paper while merging repeated claims.';
   }
   function limitAnnotations(items,limit) {
     // Only prune model-selected evidence; never manufacture annotations to fill a budget.
@@ -105,10 +301,10 @@ var FolioCore = (() => {
   }
   function parseJSON(text) {
     const clean = String(text).trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'');
-    try {return JSON.parse(clean);} catch {throw Error('模型返回的内容不是有效 JSON，请换用支持 JSON 的模型后重试');}
+    try {return JSON.parse(clean);} catch {throw Error(t('模型返回的内容不是有效 JSON，请换用支持 JSON 的模型后重试'));}
   }
   function align(result, items, cats) {
-    if(!Array.isArray(result?.annotations)) throw Error('模型响应缺少 annotations 数组');
+    if(!Array.isArray(result?.annotations)) throw Error(t('模型响应缺少 annotations 数组'));
     const byID=new Map(items.map(s=>[s.id,s])), ids=new Set(cats.map(c=>c.id)), seen=new Set();
     return result.annotations.map(a=>{
       const s=byID.get(a.sentence_id);
@@ -139,6 +335,6 @@ var FolioCore = (() => {
     }
     return out.join('\n');
   }
-  return {defaults,categories,norm,fingerprint,rects,sentences,chunks,densityProfile,densityBudget,densityInstructions,limitAnnotations,parseJSON,align,labelColor,labelBorderColor,tags,markdown};
+  return {defaults,setLanguage,t,categoryText,categories,norm,fingerprint,rects,sentences,chunks,densityProfile,densityBudget,densityInstructions,limitAnnotations,parseJSON,align,labelColor,labelBorderColor,tags,markdown};
 })();
 if(typeof module !== 'undefined') module.exports = FolioCore;

@@ -1,5 +1,16 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const vm=require('node:vm');const fs=require('node:fs');const C=require('../src/core.js');
 function chars(text,y=700){return [...text].map((c,i)=>({c,rect:[40+i*5,y,45+i*5,y+10],spaceAfter:false}));}
+test('interface localization translates defaults and errors without rewriting custom categories or content',()=>{
+ const before=JSON.stringify(C.defaults);
+ try{
+  C.setLanguage('en-US');assert.equal(C.t('设置'),'Settings');assert.equal(C.t('Custom user text'),'Custom user text');
+  assert.equal(C.categoryText(C.defaults[2],'label'),'Insight');assert.match(C.categoryText(C.defaults[2],'definition'),/observations/);
+  assert.equal(C.categoryText({...C.defaults[2],label:'我的洞察'},'label'),'我的洞察');assert.equal(C.categoryText({id:'CUSTOM',label:'研究动机'},'label'),'研究动机');
+  assert.throws(()=>C.categories([]),/Keep at least one/);assert.throws(()=>C.parseJSON('invalid'),/valid JSON/);assert.match(C.densityInstructions('core'),/Annotation density: Core/);
+  assert.equal(JSON.stringify(C.defaults),before);
+ }finally{C.setLanguage('zh-CN');}
+ assert.equal(C.t('设置'),'设置');assert.equal(C.categoryText(C.defaults[2],'label'),'关键洞察');
+});
 test('density profiles have distinct rules and increasing document and candidate ceilings',()=>{
  for(const [mode,cap,candidates] of [['core',6,18],['balanced',12,36],['comprehensive',22,66]]){
   assert.equal(C.densityBudget(mode,100),cap);assert.equal(C.densityBudget(mode,100,true),candidates);
@@ -57,6 +68,22 @@ test('category edits persist globally, refresh open panels, survive restart, and
  await assert.rejects(actions.get(5).categories([...changed,changed[0]]));assert.equal(env.context.Zotero.Prefs.get('extensions.folio.categories'),stored);
  second.busy=true;await assert.rejects(actions.get(5).categories(C.defaults),/等待/);second.busy=false;assert.equal(env.context.Zotero.Prefs.get('extensions.folio.categories'),stored);
  env.P.stop();await env.P.start('file:///fixture/');const reopened=env.P._test.session(h.reader,{},false);assert.equal(reopened.categories[0].name,'Research value');assert.equal(reopened.categories[0].color,'#38A6BC');env.P.stop();
+});
+
+test('interface language is shared, persisted and restored without changing category records or credentials',async()=>{
+ const env=pluginEnv(),h=attachNotifierHarness(env);credentialHarness(env);const actions=new Map(),updates=[];
+ env.context.FolioPanel.mount=(_doc,s,api)=>{actions.set(s.itemID,api);return {root:{isConnected:true,hidden:true},render(){},refresh(){},updateLanguage(){updates.push(s.itemID);},attach(){},destroy(){}};};
+ await env.P.start('file:///fixture/');const a=env.P._test.session(h.reader,{},false),b=env.P._test.session({itemID:6,_iframeWindow:{document:{}}},{},false);
+ const before=JSON.stringify(a.categories);a.config={...siliconConfig};
+ try{
+  await actions.get(5).language('en-US');assert.equal(a.language,'en-US');assert.equal(b.language,'en-US');assert.ok(updates.includes(5)&&updates.includes(6));assert.equal(C.t('设置'),'Settings');
+  assert.equal(JSON.stringify(a.categories),before);assert.equal(JSON.stringify(b.categories),before);assert.equal(a.config.endpoint,siliconConfig.endpoint);
+  assert.equal(JSON.parse(env.context.Zotero.Prefs.get('extensions.folio.language')),'en-US');
+  assert.throws(()=>env.P.configURL({endpoint:'bad',model:'test'}),/valid model service URL/);
+  await assert.rejects(actions.get(5).language('fr'));assert.equal(a.language,'en-US');
+  env.P.stop();await env.P.start('file:///fixture/');const restarted=env.P._test.session(h.reader,{},false);assert.equal(restarted.language,'en-US');assert.equal(C.t('导出笔记'),'Export notes');
+  await actions.get(5).language('zh-CN');assert.equal(C.t('设置'),'设置');
+ }finally{env.P.stop();C.setLanguage('zh-CN');}
 });
 
 test('a dead reader and dead PDF layers cannot interrupt category saves or leave another reader on old categories',async()=>{

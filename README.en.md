@@ -5,7 +5,7 @@
 <p align="center"><strong>Give your highlights meaning. Turn your reading into structured notes.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.13-4263eb" alt="Version 1.0.13"></a>
+  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.14-4263eb" alt="Version 1.0.14"></a>
   <img src="https://img.shields.io/badge/Zotero-10.0.7%2B-CC2936" alt="Zotero 10.0.7 and later in the 10.0 series">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
@@ -136,7 +136,7 @@ Export includes translations that have already been generated. It does not make 
 
 Folio is listed in the [Zotero Chinese Community plugin store](https://zotero-chinese.com/plugins/) (search for **Folio** or **知页**). Its [Zotero Plugins page](https://zoteroplugins.org/p/folio-zotero) also provides a grade report and download links. The Chinese community listing uses catalog data maintained by [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper).
 
-Current version: **1.0.13**. The plugin manifest supports **Zotero 10.0.7 and later releases in the 10.0.x series**. Tested on macOS with Zotero 10.0.7; other platforms have not been verified.
+Current version: **1.0.14**. The plugin manifest supports **Zotero 10.0.7 and later releases in the 10.0.x series**. Tested on macOS with Zotero 10.0.7; other platforms have not been verified.
 
 1. Download a published `.xpi` from [Releases](https://github.com/panhh0804/folio-zotero/releases). If no release package is available yet, build from source using the instructions below.
 2. In Zotero, open **Tools → Plugins**.
@@ -154,13 +154,13 @@ cd folio-zotero
 npm run verify
 ```
 
-The installation package is written to `dist/Folio-1.0.13.xpi`. Run `npm run package:source` if you also need a source ZIP.
+The installation package is written to `dist/Folio-1.0.14.xpi`. Run `npm run package:source` if you also need a source ZIP.
 
 </details>
 
 ## Quick start
 
-The current plugin interface is in Chinese. Key labels below include their original Chinese text so you can find the corresponding controls.
+The interface supports English and Simplified Chinese. Open Settings → Interface language (`设置 → 界面语言`) and select English or 简体中文. Changes apply immediately across open PDFs and are retained after restart. Default category names, menus, and status messages follow the interface language. Custom categories, source passages, comments, and existing translations keep their original text. New AI analyses request classification reasons in the language selected when the analysis begins. Screenshots below may show the Chinese interface; both interfaces provide the same features.
 
 **Manual reading: select → categorize → comment → export.**
 
