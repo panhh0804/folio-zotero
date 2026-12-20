@@ -160,7 +160,7 @@ The installation package is written to `dist/Folio-1.0.14.xpi`. Run `npm run pac
 
 ## Quick start
 
-The interface supports English and Simplified Chinese. Open Settings → Interface language (`设置 → 界面语言`) and select English or 简体中文. Changes apply immediately across open PDFs and are retained after restart. Default category names, menus, and status messages follow the interface language. Custom categories, source passages, comments, and existing translations keep their original text. New AI analyses request classification reasons in the language selected when the analysis begins. Screenshots below may show the Chinese interface; both interfaces provide the same features.
+The interface supports English and Simplified Chinese. Open Settings → Interface language (`设置 → 界面语言`) and select English or 简体中文. Default category names, menus, and status messages follow the interface language. Custom categories, source passages, comments, and existing translations keep their original text. New AI analyses request classification reasons in the language selected when the analysis begins. Screenshots below may show the Chinese interface; both interfaces provide the same features.
 
 **Manual reading: select → categorize → comment → export.**
 
