@@ -13,8 +13,6 @@
   <a href="https://zotero-chinese.com/plugins/"><img src="https://img.shields.io/badge/Zotero%20中文社区-已收录-4263eb" alt="Listed in the Zotero Chinese Community plugin store"></a>
 </p>
 
-<p align="center"><sub>评级由独立第三方 Zotero Plugins 提供，点击徽章查看当前报告；下载量统计 GitHub Release 文件的累计下载次数，包含更新与重复下载，不代表独立用户数。</sub></p>
-
 <p align="center">
   <a href="#功能演示">功能演示</a> &nbsp; / &nbsp;
   <a href="#安装">安装</a> &nbsp; / &nbsp;

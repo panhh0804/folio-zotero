@@ -13,8 +13,6 @@
   <a href="https://zotero-chinese.com/plugins/"><img src="https://img.shields.io/badge/Zotero%20中文社区-已收录-4263eb" alt="Listed in the Zotero Chinese Community plugin store"></a>
 </p>
 
-<p align="center"><sub>The grade is provided by the independent Zotero Plugins project; click the badge for the current report. Downloads count all GitHub release asset downloads, including updates and repeat downloads, rather than unique users.</sub></p>
-
 <p align="center">
   <a href="#see-it-in-action">See it in action</a> &nbsp; / &nbsp;
   <a href="#installation">Installation</a> &nbsp; / &nbsp;
