@@ -1,0 +1,85 @@
+name: Publish Zotero updates
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing published stable release tag, for example v1.0.15
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zotero-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'panhh0804/folio-zotero' && (github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !github.event.release.draft))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate published stable release
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          tag = os.environ['RELEASE_TAG']
+          version = json.loads(Path('manifest.json').read_text())['version']
+          if not re.fullmatch(r'v\d+\.\d+\.\d+', tag) or tag != 'v' + version:
+              raise SystemExit('Release tag must match the manifest version.')
+          release = json.loads(subprocess.check_output([
+              'gh', 'release', 'view', tag, '--repo', os.environ['GITHUB_REPOSITORY'],
+              '--json', 'isDraft,isPrerelease,assets',
+          ]))
+          if release['isDraft'] or release['isPrerelease']:
+              raise SystemExit('Only published stable releases can provide updates.')
+          Path('dist').mkdir(exist_ok=True)
+          Path('dist/release.json').write_text(json.dumps(release))
+          with open(os.environ['GITHUB_ENV'], 'a') as output:
+              output.write('FOLIO_VERSION=' + version + '\n')
+          PY
+
+      - name: Check, test and build
+        run: npm run verify
+
+      - name: Verify or upload the release XPI
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          release = json.loads(Path('dist/release.json').read_text())
+          name = 'Folio-' + os.environ['FOLIO_VERSION'] + '.xpi'
+          common = ['--repo', os.environ['GITHUB_REPOSITORY']]
+          if any(asset['name'] == name for asset in release['assets']):
+              subprocess.run(['gh', 'release', 'download', os.environ['RELEASE_TAG'],
+                              *common, '--pattern', name, '--dir', 'dist/published'], check=True)
+              package = 'dist/published/' + name
+          else:
+              package = 'dist/' + name
+          subprocess.run(['python3', 'scripts/update-manifest.py', '--tag',
+                          os.environ['RELEASE_TAG'], '--xpi', package], check=True)
+          if package == 'dist/' + name:
+              subprocess.run(['gh', 'release', 'upload', os.environ['RELEASE_TAG'],
+                              *common, package], check=True)
+          PY
+
+      - name: Publish update manifest after XPI validation
+        run: gh release upload "$RELEASE_TAG" dist/updates.json --repo "$GITHUB_REPOSITORY" --clobber

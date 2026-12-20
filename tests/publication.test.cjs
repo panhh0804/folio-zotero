@@ -67,3 +67,35 @@ test('publication audit rejects oversized demonstration GIFs',t=>{
   const f=fixture(t),data=Buffer.alloc(8*1024*1024+1);data.write('GIF89a');f.write('docs/media/ai-review.gif',data);
   const result=f.audit();assert.notEqual(result.status,0);assert.match(result.stderr,/exceeds 8 MiB/);
 });
+
+function updateFixture(t){
+  const f=fixture(t);
+  const files=['manifest.json','bootstrap.js','src/core.js','src/translation.js','src/panel.js','src/plugin.js','src/style.css','LICENSE','NOTICE'];
+  for(const name of [...files,'package.json','scripts/update-manifest.py'])f.write(name,fs.readFileSync(path.join(project,name)));
+  const version=JSON.parse(fs.readFileSync(path.join(f.root,'manifest.json'))).version;
+  const packagePath=path.join(f.root,'Folio.xpi');
+  const built=spawnSync('python3',['-c','import sys,zipfile; z=zipfile.ZipFile(sys.argv[1], "w"); [z.write(name,name) for name in sys.argv[2:]]',packagePath,...files],{cwd:f.root,encoding:'utf8'});
+  assert.equal(built.status,0,built.stderr);
+  return {...f,version,packagePath,generate:tag=>spawnSync('python3',['scripts/update-manifest.py','--tag',tag,'--xpi',packagePath],{cwd:f.root,encoding:'utf8'})};
+}
+
+test('update metadata points to the matching stable XPI with its checksum and Zotero compatibility',t=>{
+  const f=updateFixture(t),result=f.generate('v'+f.version);
+  assert.equal(result.status,0,result.stderr);
+  const data=JSON.parse(fs.readFileSync(path.join(f.root,'dist/updates.json')));
+  const update=data.addons['folio@folio.local'].updates[0];
+  const manifest=JSON.parse(fs.readFileSync(path.join(f.root,'manifest.json')));
+  assert.equal(update.version,f.version);
+  assert.equal(update.update_link,`https://github.com/panhh0804/folio-zotero/releases/download/v${f.version}/Folio-${f.version}.xpi`);
+  assert.equal(update.update_hash,'sha256:'+require('node:crypto').createHash('sha256').update(fs.readFileSync(f.packagePath)).digest('hex'));
+  assert.deepEqual(update.applications.zotero,{strict_min_version:manifest.applications.zotero.strict_min_version,strict_max_version:manifest.applications.zotero.strict_max_version});
+});
+
+test('update metadata rejects a mismatched release tag and an XPI built from different source',t=>{
+  const f=updateFixture(t);
+  assert.notEqual(f.generate('v0.0.0').status,0);
+  assert.notEqual(f.generate('v'+f.version+'-beta').status,0);
+  f.write('src/core.js','Different source after the package was built.');
+  const result=f.generate('v'+f.version);assert.notEqual(result.status,0);assert.match(result.stderr,/does not match this checkout/);
+  assert.equal(fs.existsSync(path.join(f.root,'dist/updates.json')),false);
+});

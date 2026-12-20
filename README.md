@@ -5,7 +5,7 @@
 <p align="center"><strong>给论文高亮加上语义，把阅读整理成笔记。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.14-4263eb" alt="Version 1.0.14"></a>
+  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.15-4263eb" alt="Version 1.0.15"></a>
   <img src="https://img.shields.io/badge/Zotero-10.0.7%2B-CC2936" alt="Zotero 10.0.7 and later in the 10.0 series">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
@@ -136,12 +136,14 @@ Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句�
 
 Folio 已收录于 [Zotero 中文社区插件商店](https://zotero-chinese.com/plugins/)（搜索 **Folio** 或 **知页**），也可在 [Zotero Plugins](https://zoteroplugins.org/p/folio-zotero) 查看评级报告和下载入口。中文社区的收录数据由 [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper) 维护。
 
-当前版本 **1.0.14**，支持清单范围为 **Zotero 10.0.7 及以上的 10.0.x 版本**。已测试环境为 macOS / Zotero 10.0.7；其他平台尚未验证。
+当前版本 **1.0.15**，支持清单范围为 **Zotero 10.0.7 及以上的 10.0.x 版本**。已测试环境为 macOS / Zotero 10.0.7；其他平台尚未验证。
 
 1. 从 [Releases](https://github.com/panhh0804/folio-zotero/releases) 获取已发布的 `.xpi` 安装包。若尚未提供发布包，可按下方步骤从源码构建。
 2. 在 Zotero 中打开「工具 → 插件」。
 3. 点击齿轮，选择「从文件安装插件」，选中 `.xpi`。
 4. 安装后完整退出并重新打开 Zotero，在 PDF 阅读器工具栏点击 **Folio**。
+
+**从 1.0.15 起支持 Zotero 原生自动更新。** 使用 1.0.14 及更早版本的用户，请先从 Releases 下载并手动安装一次新版。之后可在「工具 → 插件」中点击齿轮，选择「检查更新」。自动安装遵循 Zotero 的插件更新设置，需要能够访问 GitHub。
 
 <details>
 <summary>从源码构建安装包</summary>
@@ -154,7 +156,7 @@ cd folio-zotero
 npm run verify
 ```
 
-安装包位于 `dist/Folio-1.0.14.xpi`。如需源码 ZIP，运行 `npm run package:source`。
+安装包位于 `dist/Folio-1.0.15.xpi`。如需源码 ZIP，运行 `npm run package:source`。
 
 </details>
 
@@ -248,7 +250,6 @@ AI 分析只在你授权远程发送后，才会把相关论文文本交给所�
 - 复杂公式、跨页段落和部分双栏排版可能影响文本提取与定位；AI 分类需要人工审核。
 - 当前页边标签统一位于页面左侧；密集标签会错开排列。
 - 当前导出格式为 Markdown，尚不支持把页边标签写入 PDF，也没有文献库批量分析。
-- 当前通过手动安装更新，没有在线自动更新服务。
 
 </details>
 

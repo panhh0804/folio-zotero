@@ -59,3 +59,4 @@ scripts/*
 !scripts/build.py
 !scripts/package-source.py
 !scripts/audit-public.py
+!scripts/update-manifest.py
