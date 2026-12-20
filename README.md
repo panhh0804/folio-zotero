@@ -25,7 +25,7 @@ Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句�
 
 你可以自己判断每一句的作用，也可以先让 AI 筛选全文，再逐条审核。选句、分类、评论和翻译都在同一个阅读器中完成。
 
-如果 Folio 对你的阅读有帮助，欢迎在 [GitHub 仓库](https://github.com/panhh0804/folio-zotero) 点击 **Star**，支持项目并方便以后找到它。
+如果 Folio 对你的阅读有帮助，欢迎在 [GitHub 仓库](https://github.com/panhh0804/folio-zotero) 点击 **Star**，支持项目并方便以后找到它~☺️🙌
 
 ![Folio 在 Zotero 阅读器中的语义高亮、页边标签与浮动面板](docs/media/overview.png)
 

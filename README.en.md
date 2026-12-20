@@ -25,7 +25,7 @@ Folio is a semantic annotation plugin for Zotero. Label key passages as motivati
 
 Annotate passages yourself, or let AI suggest important sentences for you to review. Selection, classification, comments, and translation all stay in the reader.
 
-If Folio helps your reading, consider giving the [GitHub repository](https://github.com/panhh0804/folio-zotero) a **Star** to support the project and find it again later.
+If Folio helps with your reading, give the [GitHub repository](https://github.com/panhh0804/folio-zotero) a **Star** to support the project and make it easier to find again~☺️🙌
 
 ![Folio semantic highlights, persistent margin labels, and floating panel in the Zotero reader](docs/media/overview.png)
 
