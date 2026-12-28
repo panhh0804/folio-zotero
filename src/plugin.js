@@ -37,8 +37,13 @@ var FolioPlugin = (() => {
         const encrypted=await Zotero.OSKeyStore.encrypt(key);
         const Login=Components.Constructor('@mozilla.org/login-manager/loginInfo;1',Components.interfaces.nsILoginInfo,'init');
         const login=new Login(credentialOrigin,null,realm,'API Key',encrypted,'','');
-        if(old)Services.logins.modifyLogin(old,login);else await Services.logins.addLoginAsync(login);
-      }else if(old)Services.logins.removeLogin(old);
+        if(!old)await Services.logins.addLoginAsync(login);
+        else if(Services.logins.modifyLoginAsync)await Services.logins.modifyLoginAsync(old,login);
+        else Services.logins.modifyLogin(old,login);
+      }else if(old){
+        if(Services.logins.removeLoginAsync)await Services.logins.removeLoginAsync(old);
+        else Services.logins.removeLogin(old);
+      }
       credentialCache.set(realm,key);if(key)knownCredentials.add(realm);else knownCredentials.delete(realm);
     }catch{throw Error(t('API Key 保存失败，请解锁系统钥匙串后重试。'));}
   }
@@ -52,7 +57,20 @@ var FolioPlugin = (() => {
   function error(s,e){s.error=true;s.message=String(e.message||e);s.panel?.render();Zotero.logError(e);}
   function message(s,text){s.error=false;s.message=text;s.panel?.render();}
   function persist(s){pref('mode',s.mode);pref('density',s.density);pref('display',s.display);}
-  function cache(s){pref('drafts.'+s.itemID,s.drafts);}
+  // A reader owns its UI, but drafts and write operations belong to the PDF.
+  function otherReaders(s){
+    return [...sessions.values()].filter(other=>other!==s&&other.itemID===s.itemID);
+  }
+  function pdfBusy(s){
+    return [s,...otherReaders(s)].some(current=>current.busy||current.saving||current.removing);
+  }
+  function cache(s){
+    pref('drafts.'+s.itemID,s.drafts);
+    for(const other of otherReaders(s)){
+      other.drafts=s.drafts;
+      try{other.panel?.refresh();overlay(other);}catch(e){if(!/dead object/i.test(String(e)))Zotero.logError(e);}
+    }
+  }
   function removalTargets(s,scope){
     if(!['AI','Manual','all'].includes(scope))throw Error(t('请选择要移除的标注来源'));
     const attachment=Zotero.Items.get(s.itemID);
@@ -66,7 +84,7 @@ var FolioPlugin = (() => {
     return {items,drafts};
   }
   async function removeAnnotations(s,scope,annotationID){
-    if(s.busy||s.saving||s.removing)throw Error(t('请等待当前操作完成后再移除标注'));
+    if(pdfBusy(s))throw Error(t('请等待当前操作完成后再移除标注'));
     const targets=removalTargets(s,scope),items=annotationID?targets.items.filter(item=>item.key===annotationID):targets.items,drafts=annotationID?[]:targets.drafts;
     if(items.some(item=>!item.isEditable()))throw Error(t('部分标注不可编辑，未移除任何标注'));
     if(!items.length&&!drafts.length)return;
@@ -86,7 +104,7 @@ var FolioPlugin = (() => {
   }
   function canRestore(s){const backup=readPref('lastRemoval.'+s.itemID,null);return [1,2].includes(backup?.version)&&((backup.items?.length||0)+(backup.drafts?.length||0)>0);}
   async function restoreAnnotations(s){
-    if(s.busy||s.saving||s.removing)throw Error(t('请等待当前操作完成后再恢复'));
+    if(pdfBusy(s))throw Error(t('请等待当前操作完成后再恢复'));
     const backup=readPref('lastRemoval.'+s.itemID,null);if(!canRestore(s))return;
     const attachment=Zotero.Items.get(s.itemID);
     if(!attachment?.isEditable())throw Error(t('当前 PDF 不可编辑，未执行恢复'));
@@ -197,11 +215,12 @@ var FolioPlugin = (() => {
     // Reader events expose a waived document, while the maintenance timer sees
     // an Xray wrapper. Always use the same canonical document for ownership.
     doc=reader._iframeWindow?.document||doc;
-    let s=sessions.get(reader.itemID);
+    let s=sessions.get(reader);
     if(s){try{if(s.doc===doc){s.panel.attach();s.panel.root.hidden=!s.panelVisible;watchSelection(s);return s;}}catch{ /* Unloaded reader document. */ }}
     if(s)destroy(s);
     s={reader,doc,itemID:reader.itemID,categories:readPref('categories',FolioCore.defaults),config:readPref('config',defaultConfig),mode:readPref('mode','Manual'),density:readPref('density','balanced'),display:readPref('display',{labels:true,highlights:true}),drafts:readPref('drafts.'+reader.itemID,[]),native:[],busy:false,message:'',error:false,hasAPIKey:knownCredentials.has(credentialRealm(readPref('config',defaultConfig))),layers:new Set(),busBindings:[],saving:false,bindColors:readPref('bindColors',false)===true,panelLayout:readPref('panelLayout',{})};
-    sessions.set(s.itemID,s);
+    s.drafts=otherReaders(s)[0]?.drafts??s.drafts;
+    sessions.set(reader,s);
     s.language=readPref('language','zh-CN');
     const api={
       binding:value=>{pref('bindColors',value===true);for(const current of sessions.values()){current.bindColors=value===true;refresh(current);}},translation:a=>FolioTranslation.get(s,a),translate:a=>{const task=FolioTranslation.translate(s,a);s.panel?.updateTranslations();return task.finally(()=>s.panel?.updateTranslations());},layout:value=>{s.panelLayout=value;pref('panelLayout',value);},annotateSelection:category=>annotateSelection(s,category),visibility:visible=>setPanelVisible(s,visible),error:e=>error(s,e),persist:()=>persist(s),cache:()=>cache(s),overlay:()=>overlay(s),analyze:()=>analyze(s),cancel:()=>{s.cancelled=true;message(s,t('正在取消；未完成的分析不会替换草稿。'));},
@@ -235,7 +254,7 @@ var FolioPlugin = (() => {
   }
   function selection({reader,doc,params,append}) {
     if(!params.annotation?.position?.rects?.length)return;
-    let s=sessions.get(reader.itemID);
+    let s=sessions.get(reader);
     const annotation=JSON.parse(JSON.stringify(params.annotation));
     const categories=readPref('categories',s?.categories||FolioCore.defaults);
     if(s)s.selectionAnnotation=annotation;
@@ -243,7 +262,7 @@ var FolioPlugin = (() => {
     // independent panel refresh until after the shared popup has rendered.
     setTimeout(()=>{
       if(stopped)return;
-      try{s=sessions.get(reader.itemID)||session(reader,doc,false);syncSelection(s);s.panel?.refresh();}catch(e){if(!/dead object/i.test(String(e)))Zotero.logError(e);}
+      try{s=sessions.get(reader)||session(reader,doc,false);syncSelection(s);s.panel?.refresh();}catch(e){if(!/dead object/i.test(String(e)))Zotero.logError(e);}
     },150);
     if(s?.display.selectionMenu===false)return;
     refreshSelectionMenus(categories);
@@ -254,7 +273,7 @@ var FolioPlugin = (() => {
     wrap.replaceChildren();
     for(const c of categories){
       const b=doc.createElement('button');b.textContent=c.id;b.title=c.name+': '+FolioCore.categoryText(c,'definition');b.style.cssText='font:600 11px sans-serif;padding:5px 7px;border:0;border-radius:4px;cursor:pointer;color:white;text-shadow:0 1px 2px #0005;background:'+c.color;
-      b.onclick=async()=>{let s;b.disabled=true;try{s=sessions.get(reader.itemID)||session(reader,doc,false);await annotateSelection(s,c.id,annotation);}catch(e){if(s)error(s,e);else Zotero.logError(e);}finally{try{b.disabled=false;}catch{ /* Popup closed during save. */ }}};wrap.append(b);
+      b.onclick=async()=>{let s;b.disabled=true;try{s=sessions.get(reader)||session(reader,doc,false);await annotateSelection(s,c.id,annotation);}catch(e){if(s)error(s,e);else Zotero.logError(e);}finally{try{b.disabled=false;}catch{ /* Popup closed during save. */ }}};wrap.append(b);
     }
   }
   function refreshSelectionMenus(cats){
@@ -266,7 +285,7 @@ var FolioPlugin = (() => {
   function context({reader,params,append}) {
     const cats=readPref('categories',FolioCore.defaults);
     for(const c of cats)append({label:c.id+'｜'+FolioCore.categoryText(c,'label'),onCommand:async()=>{
-      try{for(const key of params.ids||[]){const attachment=Zotero.Items.get(reader.itemID),item=Zotero.Items.getByLibraryAndKey(attachment.libraryID,key);if(item?.annotationType==='highlight')await updateNative({categories:cats}, {itemID:item.id},c.id);}const s=sessions.get(reader.itemID);if(s)refresh(s);}catch(e){Zotero.logError(e);}
+      try{for(const key of params.ids||[]){const attachment=Zotero.Items.get(reader.itemID),item=Zotero.Items.getByLibraryAndKey(attachment.libraryID,key);if(item?.annotationType==='highlight')await updateNative({categories:cats}, {itemID:item.id},c.id);}const s=sessions.get(reader);if(s)refresh(s);}catch(e){Zotero.logError(e);}
     }});
   }
   async function updateNative(s,a,category){
@@ -291,7 +310,7 @@ var FolioPlugin = (() => {
     return {item,duplicate:false};
   }
   async function apply(s,items) {
-    if(s.saving||s.removing)return;s.saving=true;
+    if(pdfBusy(s))return;s.saving=true;
     let count=0,duplicates=0;
     try{
       // Each successful save is immediately removed from the cache, making partial failures retryable.
@@ -328,7 +347,7 @@ var FolioPlugin = (() => {
     return FolioCore.parseJSON(content);
   }
   async function analyze(s) {
-    if(s.busy||s.removing||s.saving)return;configURL(s.config);if(s.drafts.length){if(!s.doc.defaultView.confirm(t('重新分析会在成功后替换当前未保存草稿。已保存的批注会保留。继续？')))return;}
+    if(pdfBusy(s))return;configURL(s.config);if(s.drafts.length){if(!s.doc.defaultView.confirm(t('重新分析会在成功后替换当前未保存草稿。已保存的批注会保留。继续？')))return;}
     const density=s.density,reasonLanguage=readPref('language','zh-CN')==='en-US'?'English':'Chinese';
     s.busy=true;s.cancelled=false;s.progress=0;
     try{
@@ -452,9 +471,14 @@ var FolioPlugin = (() => {
       if(options.translations==='selected'&&!selected.has(a.annotationID))continue;
       const entry=FolioTranslation.get(s,a);if(entry.status==='success')translations.set(a.annotationID,entry.result);
     }
-    return FolioCore.markdown(title,s.native,s.categories,translations);
+    const attachment=Zotero.Items.get(s.itemID);
+    const prefix=attachment?.key && Zotero.API?.getLibraryPrefix(attachment.libraryID);
+    const pdfURL=prefix ? 'zotero://open-pdf/'+prefix+'/items/'+attachment.key : null;
+    return FolioCore.markdown(title,s.native,s.categories,translations,{...options,pdfURL});
   }
-  async function exportNotes(s,options){await s.panel?.flushComments?.();refresh(s);const attachment=Zotero.Items.get(s.itemID);const title=attachment.parentItem?.getField('title')||attachment.getField('title')||'Reading notes';await saveFile(s,t('阅读笔记-')+title.replace(/[\\/:*?"<>|]/g,'-').slice(0,90)+'.md',exportMarkdown(s,title,options));}
+  async function exportNotes(s,options){await s.panel?.flushComments?.();refresh(s);
+    if(options?.commentsOnly&&!s.native.some(a=>a.comment?.trim()))throw Error(t('没有可导出的带评论标注'));
+    const attachment=Zotero.Items.get(s.itemID);const title=attachment.parentItem?.getField('title')||attachment.getField('title')||'Reading notes';await saveFile(s,t('阅读笔记-')+title.replace(/[\\/:*?"<>|]/g,'-').slice(0,90)+'.md',exportMarkdown(s,title,options));}
   function destroy(s){
     s.cancelled=true;
     const cleanup=fn=>{try{fn();}catch{ /* Zotero can unload inactive reader documents. */ }};
@@ -492,13 +516,19 @@ var FolioPlugin = (() => {
           // Native colors never imply a semantic category. Only explicit
           // Folio actions write semantic tags; item notifications are read-only.
           const affected=new Set();
-          for(const id of ids){const item=Zotero.Items.get(id);if(item?.isAnnotation?.())affected.add(item.parentID);else if(sessions.has(id))affected.add(id);}
+          for(const id of ids){const item=Zotero.Items.get(id);if(item?.isAnnotation?.())affected.add(item.parentID);else affected.add(id);}
           for(const s of sessions.values())if(affected.has(s.itemID)||s.native.some(a=>ids.includes(a.itemID)))refresh(s);
         }catch(e){Zotero.logError(e);}
       },60);pendingNotifications.add(timer);
     }},['item'],'folio');
     // Readers already open when the plugin is enabled need a toolbar entry too.
-    interval=Zotero.getMainWindow().setInterval(maintainReaders,1800);
+    // Bootstrap timers survive the closure of the first main window.
+    function tick(){
+      if(stopped)return;
+      interval=setTimeout(tick,1800);
+      maintainReaders();
+    }
+    interval=setTimeout(tick,1800);
   }
   function maintainReaders(){
     if(stopped)return;
@@ -514,15 +544,15 @@ var FolioPlugin = (() => {
         try{overlay(s);}catch(e){if(!/dead object/i.test(String(e)))Zotero.logError(e);}
       }catch(e){if(!/dead object/i.test(String(e)))Zotero.logError(e);}
     }
-    for(const [id,s] of sessions){
-      if(!readers.includes(s.reader)){destroy(s);sessions.delete(id);}
+    for(const [reader,s] of sessions){
+      if(!readers.includes(s.reader)){destroy(s);sessions.delete(reader);}
     }
   }
   function stop(){
     stopped=true;
     const cleanup=fn=>{try{fn();}catch{ /* Finish cleanup even if a window/view is already gone. */ }};
     for(const timer of pendingNotifications)clearTimeout(timer);pendingNotifications.clear();
-    if(interval)cleanup(()=>Zotero.getMainWindow()?.clearInterval(interval));interval=null;
+    if(interval)cleanup(()=>clearTimeout(interval));interval=null;
     if(observer)cleanup(()=>Zotero.Notifier.unregisterObserver(observer));observer=null;
     for(const [name,fn] of handlers)cleanup(()=>Zotero.Reader.unregisterEventListener(name,fn));handlers.length=0;
     for(const s of sessions.values())cleanup(()=>destroy(s));sessions.clear();selectionMenus.clear();credentialCache.clear();knownCredentials.clear();cleanup(removeOwnedUI);

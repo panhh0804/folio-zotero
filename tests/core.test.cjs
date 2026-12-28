@@ -399,3 +399,63 @@ test('deferred popup refresh cannot restore a selection that has already been cl
  env.P._test.selection({reader:h.reader,doc:h.reader._iframeWindow.document,params:{annotation},append(){}});h.reader._internalReader._state.primaryViewSelectionPopup=null;
  await new Promise(resolve=>setTimeout(resolve,180));assert.equal(s.selectionAnnotation,null);env.P.stop();
 });
+
+test('note links use PDF indices and native keys in personal and group libraries',()=>{
+ const {attachment,context,P}=pluginEnv();
+ attachment.key='PDFKEY12';
+ const s={itemID:5,categories:C.defaults,native:[
+  {annotationID:'KEY3',position:{pageIndex:9},pageLabel:'7',category:'SOLN',text:'Third',comment:'Review'},
+  {annotationID:'KEY2',position:{pageIndex:1},sortIndex:'002',pageLabel:'ii',category:'PROB',text:'Second',comment:'Idea'},
+  {annotationID:'KEY1',position:{pageIndex:1},sortIndex:'001',pageLabel:'ii',category:'SOLN',text:'First',comment:'   '}
+ ]};
+ context.Zotero.API={getLibraryPrefix:id=>{assert.equal(id,attachment.libraryID);return 'library';}};
+ const normal=P._test.exportMarkdown(s,'Paper');
+ assert.ok(normal.includes('[pii](zotero://open-pdf/library/items/PDFKEY12?page=2&annotation=KEY2)'));
+ assert.ok(normal.includes('## Solution'));
+ context.Zotero.API.getLibraryPrefix=()=> 'groups/456';
+ const pages=P._test.exportMarkdown(s,'Paper',{groupBy:'page'});
+ assert.ok(pages.includes('[p7](zotero://open-pdf/groups/456/items/PDFKEY12?page=10&annotation=KEY3)'));
+ assert.deepEqual(pages.match(/^## .+$/gm),['## pii','## p7']);
+ assert.ok(pages.indexOf('First')<pages.indexOf('Second'));
+ assert.ok(pages.includes('**Problem**'));
+ assert.equal(s.native[0].annotationID,'KEY3');
+ const filtered=P._test.exportMarkdown(s,'Paper',{commentsOnly:true,groupBy:'page'});
+ assert.doesNotMatch(filtered,/First|annotation=KEY1/);
+ assert.match(filtered,/Idea/);
+ assert.match(filtered,/Review/);
+});
+
+test('Zotero 11 awaits credential updates and deletion without synchronous login APIs',async()=>{
+ const env=pluginEnv(),store=credentialHarness(env),logins=env.context.Services.logins;
+ for(const name of ['modifyLogin','removeLogin']){
+  const fn=logins[name];delete logins[name];
+  logins[name+'Async']=async(...args)=>{await new Promise(resolve=>setTimeout(resolve,5));fn(...args);};
+ }
+ for(const key of ['initial','replacement','']){
+  await env.P._test.storeKey(siliconConfig,key);
+  assert.equal(store.length,key?1:0);
+  if(key)assert.equal(store[0].password,'encrypted:'+key);
+ }
+});
+
+test('two readers for one PDF keep independent panels and share draft changes',async()=>{
+ const env=pluginEnv(),h=attachNotifierHarness(env),apis=new Map();
+ credentialHarness(env);
+ const mount=env.context.FolioPanel.mount;
+ env.context.FolioPanel.mount=(d,s,api)=>{apis.set(s.reader,api);return mount();};
+ delete env.context.Zotero.getMainWindow;
+ await env.P.start('file:///fixture/');
+ try{
+  const other={itemID:5,_iframeWindow:{document:{}}};
+  const a=env.P._test.session(h.reader,{},true),b=env.P._test.session(other,{},true);
+  env.P._test.setPanelVisible(b,false);
+  assert.equal(a.panel.root.hidden,false);
+  assert.equal(env.P._test.session(h.reader,{}),a);
+  a.drafts=[{annotationID:'draft',category:'SOLN'}];apis.get(h.reader).cache();
+  assert.equal(b.drafts.length,1);
+  apis.get(other).reject(b.drafts[0]);assert.equal(a.drafts.length,0);
+  a.busy=true;await assert.rejects(env.P._test.removeAnnotations(b,'all'),/等待/);
+  env.context.Zotero.Reader._readers=[other];env.P._test.maintainReaders();
+  assert.equal(a.cancelled,true);assert.equal(env.P._test.session(other,{}),b);
+ }finally{env.P.stop();}
+});

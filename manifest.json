@@ -1,14 +1,14 @@
 {
   "manifest_version": 2,
   "name": "Folio",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "description": "Read the argument. AI and manual semantic highlights with margin labels.",
   "author": "Haohao Pan",
   "applications": {
     "zotero": {
       "id": "folio@folio.local",
       "strict_min_version": "10.0.7",
-      "strict_max_version": "10.0.*",
+      "strict_max_version": "11.*",
       "update_url": "https://github.com/panhh0804/folio-zotero/releases/latest/download/updates.json"
     }
   }

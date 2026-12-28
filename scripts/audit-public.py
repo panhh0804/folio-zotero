@@ -16,7 +16,7 @@ PUBLIC_FILES = {
     'tests/publication.test.cjs',
     'NOTICE',
     'docs/media/overview.png', 'docs/media/margin-labels.png',
-    'docs/media/export-notes.png', 'docs/media/model-settings.png',
+    'docs/media/export-notes.gif', 'docs/media/model-settings.png',
     'docs/media/category-settings.png', 'docs/media/manual-annotation.gif',
     'docs/media/custom-annotation.png', 'docs/media/color-picker.png',
     'docs/media/ai-review.gif',
@@ -113,7 +113,7 @@ def audit(history=False):
                 metadata, raw_name = entry.split(b'\t', 1)
                 mode, kind, oid = metadata.split()
                 name = raw_name.decode()
-                if name not in PUBLIC_FILES or mode == b'120000':
+                if (name not in PUBLIC_FILES and name != 'docs/media/export-notes.png') or mode == b'120000':
                     issues.append((name, 'non-public file in Git history'))
                     continue
                 if kind != b'blob' or oid in seen:

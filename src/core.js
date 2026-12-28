@@ -87,6 +87,11 @@ var FolioCore = (() => {
   "添加评论…": "Add a comment…",
   "个人评论": "Personal comment",
   "保存选中草稿 ": "Save selected drafts ",
+  "按分类": "By category",
+  "按页码": "By page",
+  "笔记分组": "Group notes",
+  "仅导出有评论的标注": "Only annotations with comments",
+  "没有可导出的带评论标注": "No annotations with comments to export",
   "导出笔记": "Export notes",
   "模型": "Model",
   "Ollama 本地": "Ollama local",
@@ -326,12 +331,35 @@ var FolioCore = (() => {
   function tags(category, source, reviewed=true) {
     return [{name:'semantic:'+category},{name:'semantic:managed:folio'},{name:'semantic:source:'+source},...(reviewed?[{name:'semantic:reviewed:true'}]:[])];
   }
-  function markdown(title, annotations, cats, translations=new Map()) {
+  function markdown(title, annotations, cats, translations=new Map(), options={}) {
     const out=['# '+title,''];
-    for(const c of cats) {
-      const group=annotations.filter(a=>a.category===c.id); if(!group.length) continue;
-      out.push('## '+c.name,'');
-      for(const a of group) out.push('> '+norm(a.text)+' ——p'+a.pageLabel,...(translations.get(a.annotationID)?['',translations.get(a.annotationID)]:[]),...(a.comment?['',a.comment]:[]),'');
+    const names=new Map(cats.map(c=>[c.id,c.name]));
+    const pageOf=a=>Number.isInteger(a.position?.pageIndex)?a.position.pageIndex:null;
+    const pageText=a=>'p'+(a.pageLabel || (pageOf(a)===null?'?':pageOf(a)+1));
+    const byPage=options.groupBy==='page';
+    const groups=new Map(byPage?[]:cats.map(c=>[c.id,[]]));
+    const rows=annotations.filter(a=>names.has(a.category)&&(!options.commentsOnly||a.comment?.trim()));
+    if(byPage)rows.sort((a,b)=>(pageOf(a)??Infinity)-(pageOf(b)??Infinity)
+      || String(a.sortIndex||'').localeCompare(String(b.sortIndex||'')));
+    for(const a of rows){
+      const key=byPage?(pageOf(a)??pageText(a)):a.category;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(a);
+    }
+    for(const [key,group] of groups){
+      if(!group.length)continue;
+      out.push('## '+(byPage?pageText(group[0]):names.get(key)),'');
+      for(const a of group){
+        const page=pageOf(a),label=pageText(a);
+        const target=options.pdfURL&&a.annotationID
+          ? options.pdfURL+'?'+(page!==null&&page>=0?'page='+(page+1)+'&':'')+'annotation='+encodeURIComponent(a.annotationID)
+          : null;
+        const ref=target?'['+label.replace(/[\\[\]]/g,'\\$&')+']('+target+')':label;
+        if(byPage)out.push('**'+names.get(a.category)+'**','');
+        out.push('> '+norm(a.text)+' \u2014\u2014'+ref,'');
+        if(translations.get(a.annotationID))out.push(translations.get(a.annotationID),'');
+        if(a.comment?.trim())out.push(a.comment,'');
+      }
     }
     return out.join('\n');
   }

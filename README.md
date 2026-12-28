@@ -5,8 +5,8 @@
 <p align="center"><strong>给论文高亮加上语义，把阅读整理成笔记。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.15-4263eb" alt="Version 1.0.15"></a>
-  <img src="https://img.shields.io/badge/Zotero-10.0.7%2B-CC2936" alt="Zotero 10.0.7 and later in the 10.0 series">
+  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.16-4263eb" alt="Version 1.0.16"></a>
+  <img src="https://img.shields.io/badge/Zotero-10.0.7%E2%80%9311.x-CC2936" alt="Zotero 10.0.7–11.x">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero/downloads.svg" alt="GitHub release asset downloads"></a>
@@ -39,7 +39,7 @@ Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句�
 | 希望按自己的阅读方法分类 | 自定义标记、名称、颜色与分类含义，人工和 AI 模式共用 |
 | 阅读时顺手记下自己的理解 | 在标注卡片中添加评论，自动保存 |
 | 阅读英文时需要翻译 | 与 Translate for Zotero 共用选词弹窗，也可在卡片内按需翻译 |
-| 读完后需要一份能复用的笔记 | 按语义分类导出 Markdown，保留页码、评论和可选译文 |
+| 回看摘录的上下文 | 按分类或页码整理笔记，点击页码即可在 Zotero 中定位到原文标注 |
 
 ## 功能演示
 
@@ -121,14 +121,14 @@ Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句�
 
 在卡片内记录想法，点击框外退出编辑并保存。需要翻译时点击「翻译」，原文和评论会分别保留。卡片翻译依赖已安装并配置好的 [Translate for Zotero](https://github.com/windingwind/zotero-pdf-translate)。
 
-点击「导出笔记」，生成 `阅读笔记-论文标题.md`：
+点击「导出笔记」即可生成 `阅读笔记-论文标题.md`。
 
-- 按各分类的「笔记标题」分组；默认使用 Motivation、Problem、Insight、Solution、Results、Limitation，也支持自定义标题。
-- 原文后附页码，格式为 `原文 ——p2`。
-- 评论随对应原文导出。
+- 默认「按分类」使用各分类的笔记标题分组。选择「按页码」可按 PDF 阅读顺序排列，并保留每条摘录的分类。
+- 在支持 `zotero://` 链接的 Markdown 阅读器中，点击摘录末尾的页码即可在 Zotero 中打开对应的 PDF 标注。
+- 评论随摘录一起导出。勾选「仅导出有评论的标注」可筛选出写过评论的内容。
 - 勾选「导出译文」后，可导出全部已生成译文，或只附上指定卡片的译文。
 
-![Folio 导出的 Markdown 阅读笔记，按语义分类并在原文末尾保留页码](docs/media/export-notes.png)
+![点击 Markdown 笔记中的页码，在 Zotero 中定位到对应的 PDF 高亮标注](docs/media/export-notes.gif)
 
 导出的是已经生成的译文，不会在导出时额外发起翻译请求。
 
@@ -136,7 +136,7 @@ Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句�
 
 Folio 已收录于 [Zotero 中文社区插件商店](https://zotero-chinese.com/plugins/)（搜索 **Folio** 或 **知页**），也可在 [Zotero Plugins](https://zoteroplugins.org/p/folio-zotero) 查看评级报告和下载入口。中文社区的收录数据由 [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper) 维护。
 
-当前版本 **1.0.15**，支持清单范围为 **Zotero 10.0.7 及以上的 10.0.x 版本**。已测试环境为 macOS / Zotero 10.0.7；其他平台尚未验证。
+Folio **1.0.16** 支持 **Zotero 10.0.7 至 11.x**。本版已在 macOS 的 Zotero 11.0 上测试，旧版曾在 Zotero 10 上测试。Windows 和 Linux 尚未验证。
 
 1. 从 [Releases](https://github.com/panhh0804/folio-zotero/releases) 获取已发布的 `.xpi` 安装包。若尚未提供发布包，可按下方步骤从源码构建。
 2. 在 Zotero 中打开「工具 → 插件」。
@@ -156,7 +156,7 @@ cd folio-zotero
 npm run verify
 ```
 
-安装包位于 `dist/Folio-1.0.15.xpi`。如需源码 ZIP，运行 `npm run package:source`。
+安装包位于 `dist/Folio-1.0.16.xpi`。如需源码 ZIP，运行 `npm run package:source`。
 
 </details>
 
@@ -169,7 +169,7 @@ npm run verify
 1. 打开 PDF，点击 Folio，选择「人工标注」。
 2. 在正文中选中一句话，点击选词弹窗中的分类按钮。也可以使用 Folio 面板的「选中文本」区域进行分类。
 3. 在卡片中补充评论；如有需要，点击「翻译」。
-4. 阅读结束后，选择译文导出范围，点击「导出笔记」。
+4. 选择分组方式、评论筛选条件及译文范围，点击「导出笔记」。
 
 **AI 辅助：配置模型 → 分析 → 审核 → 保存。**
 

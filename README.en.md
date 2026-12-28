@@ -5,8 +5,8 @@
 <p align="center"><strong>Give your highlights meaning. Turn your reading into structured notes.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.15-4263eb" alt="Version 1.0.15"></a>
-  <img src="https://img.shields.io/badge/Zotero-10.0.7%2B-CC2936" alt="Zotero 10.0.7 and later in the 10.0 series">
+  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.16-4263eb" alt="Version 1.0.16"></a>
+  <img src="https://img.shields.io/badge/Zotero-10.0.7%E2%80%9311.x-CC2936" alt="Zotero 10.0.7–11.x">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero/downloads.svg" alt="GitHub release asset downloads"></a>
@@ -39,7 +39,7 @@ If Folio helps with your reading, give the [GitHub repository](https://github.co
 | Use your own reading framework | Customize category identifiers, names, colors, and definitions across manual and AI modes |
 | Record your interpretation alongside the evidence | Add automatically saved comments to annotation cards |
 | Translate passages when you need to | Share the selection popup with Translate for Zotero, or translate individual cards on demand |
-| Reuse your reading notes afterward | Export Markdown grouped by category, with page references, comments, and optional translations |
+| Revisit a passage | Group notes by category or page and click a page link to open the original PDF annotation in Zotero |
 
 ## See it in action
 
@@ -121,14 +121,14 @@ Choose AI mode (`AI 自动`), select an annotation density, and click Analyze pa
 
 Write a comment in an annotation card. Clicking outside the field ends editing and saves your changes. Click Translate (`翻译`) when you need a translation; the original text and your comments remain separate. Card translation requires an installed and configured copy of [Translate for Zotero](https://github.com/windingwind/zotero-pdf-translate).
 
-Click Export notes (`导出笔记`) to create a Markdown file named `阅读笔记-<paper title>.md`:
+Click **Export notes** to save a Markdown file named `Reading notes-<paper title>.md` in English.
 
-- Passages are grouped by each category’s Note heading (`笔记标题`). Defaults are Motivation, Problem, Insight, Solution, Results, and Limitation; custom headings are supported.
-- Page references follow the original text, for example `Original passage ——p2`.
-- Your comments are exported with their corresponding passages.
+- **By category** uses your custom note headings. **By page** follows PDF reading order and retains each passage’s category.
+- Click a page number to open the annotation in Zotero. This works in Markdown apps that support `zotero://` links.
+- Comments appear below each passage. Select **Only annotations with comments** to omit passages without comments.
 - Enable Export translations (`导出译文`) to include all generated translations, or choose translations from specific cards.
 
-![Exported Markdown reading notes, grouped by semantic category with inline page references](docs/media/export-notes.png)
+![Click a page link in a Markdown note to open the highlighted passage in Zotero](docs/media/export-notes.gif)
 
 Export includes translations that have already been generated. It does not make additional translation requests.
 
@@ -136,7 +136,7 @@ Export includes translations that have already been generated. It does not make 
 
 Folio is listed in the [Zotero Chinese Community plugin store](https://zotero-chinese.com/plugins/) (search for **Folio** or **知页**). Its [Zotero Plugins page](https://zoteroplugins.org/p/folio-zotero) also provides a grade report and download links. The Chinese community listing uses catalog data maintained by [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper).
 
-Current version: **1.0.15**. The plugin manifest supports **Zotero 10.0.7 and later releases in the 10.0.x series**. Tested on macOS with Zotero 10.0.7; other platforms have not been verified.
+Folio **1.0.16** supports **Zotero 10.0.7 through 11.x**. Tested on macOS with Zotero 11.0. Earlier releases were tested on Zotero 10. Windows and Linux have not been verified.
 
 1. Download a published `.xpi` from [Releases](https://github.com/panhh0804/folio-zotero/releases). If no release package is available yet, build from source using the instructions below.
 2. In Zotero, open **Tools → Plugins**.
@@ -156,7 +156,7 @@ cd folio-zotero
 npm run verify
 ```
 
-The installation package is written to `dist/Folio-1.0.15.xpi`. Run `npm run package:source` if you also need a source ZIP.
+The installation package is written to `dist/Folio-1.0.16.xpi`. Run `npm run package:source` if you also need a source ZIP.
 
 </details>
 
@@ -169,7 +169,7 @@ The interface supports English and Simplified Chinese. Open Settings → Interfa
 1. Open a PDF, click Folio, and choose Manual annotation (`人工标注`).
 2. Select a sentence and click a category in the selection popup. You can also classify the current selection from the Selected text (`选中文本`) area of the Folio panel.
 3. Add comments in the annotation cards and click Translate (`翻译`) if needed.
-4. When you finish reading, choose whether to include translations and click Export notes (`导出笔记`).
+4. Choose a grouping, set the comment and translation options, then click **Export notes**.
 
 **AI assistance: configure → analyze → review → save.**
 

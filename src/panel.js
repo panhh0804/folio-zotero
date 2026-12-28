@@ -63,7 +63,7 @@ var FolioPanel = (() => {
       if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();layout({width:normal.width+(e.key==='ArrowLeft'?-20:e.key==='ArrowRight'?20:0),height:normal.height+(e.key==='ArrowUp'?-20:e.key==='ArrowDown'?20:0)});persistLayout();}
     };});
     const onResize=()=>layout();win.addEventListener('resize',onResize);layout();
-    let tab='annotations',filter='all',source='all',exportTranslations='all',exportTranslationEnabled=false,categoryDraft=null,categoryError='',categorySaving=false,settingsDraft=null,captureSettings=null;
+    let tab='annotations',filter='all',source='all',groupBy='category',commentsOnly=false,exportTranslations='all',exportTranslationEnabled=false,categoryDraft=null,categoryError='',categorySaving=false,settingsDraft=null,captureSettings=null;
     const selectedTranslations=new Set();
     const translationViews=new Map();
     const button=(text,cls,fn)=>{const n=el('button',cls,text);n.type='button';n.onclick=()=>Promise.resolve().then(fn).catch(api.error);return n;};
@@ -126,6 +126,13 @@ var FolioPanel = (() => {
       const exportLabel=el('label');exportLabel.append(exportToggle,doc.createTextNode(t('导出译文')));exportRow.append(exportLabel);
       const exportSelect=select([['all',t('全部译文')],['selected',t('指定译文')]],exportTranslations,v=>{exportTranslations=v;render();});exportSelect.setAttribute('aria-label',t('译文导出范围'));exportSelect.disabled=!exportTranslationEnabled;exportSelect.style.visibility=exportTranslationEnabled?'visible':'hidden';exportSelect.setAttribute('aria-hidden',String(!exportTranslationEnabled));exportSelect.tabIndex=exportTranslationEnabled?0:-1;exportRow.append(exportSelect);
       exportRow.title=t('仅导出已生成的译文');display.append(exportRow);
+      const grouping=el('div','folio-display');
+      const order=select([['category',t('按分类')],['page',t('按页码')]],groupBy,v=>{groupBy=v;});
+      order.setAttribute('aria-label',t('笔记分组'));order.style.width='auto';
+      const commented=input('','checkbox');commented.checked=commentsOnly;
+      commented.onchange=()=>{commentsOnly=commented.checked;};
+      const onlyLabel=el('label');onlyLabel.append(commented,doc.createTextNode(t('仅导出有评论的标注')));
+      grouping.append(order,onlyLabel);body.append(grouping);
       const listHead=el('div','folio-section-title');listHead.append(el('span','',t('标注')));
       const listControls=el('div','folio-list-controls');listControls.append(select([['all',t('全部来源')],['Draft',t('待审核')],['AI','AI'],['Manual',t('人工')]],source,v=>{source=v;render();}));
       const bulk=el('details','folio-bulk');const summary=el('summary','',t('批量移除'));summary.title=t('移除当前 PDF 的 Folio 标注及对应高亮；普通高亮保留，可恢复');bulk.append(summary);const menu=el('div','folio-bulk-menu');
@@ -175,7 +182,7 @@ var FolioPanel = (() => {
       }body.append(list);
       const footer=el('footer','folio-footer');
       if(state.mode!=='Manual'&&activeDrafts.length){const apply=button(t('保存选中草稿 ')+activeDrafts.filter(a=>a.selected).length,'folio-primary',async()=>{await flushComments();await api.apply(activeDrafts.filter(a=>a.selected));});apply.disabled=state.busy||!activeDrafts.some(a=>a.selected);footer.append(apply);}
-      footer.append(button(t('导出笔记'),'folio-secondary',async()=>{await flushComments();await api.export({translations:exportTranslationEnabled?exportTranslations:'none',selected:[...selectedTranslations]});}));footerHost.append(footer);
+      footer.append(button(t('导出笔记'),'folio-secondary',async()=>{await flushComments();await api.export({groupBy,commentsOnly,translations:exportTranslationEnabled?exportTranslations:'none',selected:[...selectedTranslations]});}));footerHost.append(footer);
     }
     function settings(){
       const language=select([['zh-CN','简体中文'],['en-US','English']],state.language||'zh-CN',async value=>{try{await flushComments();captureSettings?.();await api.language(value);}catch(e){api.error(e);}});language.setAttribute('data-setting','language');body.append(field(t('界面语言'),language));
