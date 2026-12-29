@@ -1,7 +1,8 @@
 var FolioPlugin = (() => {
   const t=key=>FolioCore.t(key);
   const ID='folio@folio.local', PREF='extensions.folio.';
-  let rootURI, cssText, observer, interval, stopped=false;
+  const repository='https://github.com/panhh0804/folio-zotero';
+  let version, cssText, observer, interval, stopped=false;
   const sessions=new Map(), panelVisibility=new Map(), handlers=[],pendingNotifications=new Set(),selectionMenus=new Set();
   const credentialCache=new Map(), knownCredentials=new Set();
   const credentialOrigin='chrome://folio';
@@ -223,6 +224,10 @@ var FolioPlugin = (() => {
     sessions.set(reader,s);
     s.language=readPref('language','zh-CN');
     const api={
+      version,
+      openProject:()=>Zotero.launchURL(repository+'#readme'),
+      openFeedback:()=>Zotero.launchURL(repository+'/issues'),
+      openStar:()=>Zotero.launchURL(repository),
       binding:value=>{pref('bindColors',value===true);for(const current of sessions.values()){current.bindColors=value===true;refresh(current);}},translation:a=>FolioTranslation.get(s,a),translate:a=>{const task=FolioTranslation.translate(s,a);s.panel?.updateTranslations();return task.finally(()=>s.panel?.updateTranslations());},layout:value=>{s.panelLayout=value;pref('panelLayout',value);},annotateSelection:category=>annotateSelection(s,category),visibility:visible=>setPanelVisible(s,visible),error:e=>error(s,e),persist:()=>persist(s),cache:()=>cache(s),overlay:()=>overlay(s),analyze:()=>analyze(s),cancel:()=>{s.cancelled=true;message(s,t('正在取消；未完成的分析不会替换草稿。'));},
       navigate:a=>s.reader.navigate({position:a.position}),apply:items=>apply(s,items),reject:a=>{s.drafts=s.drafts.filter(x=>x!==a);cache(s);s.panel?.refresh();overlay(s);},
       reclassify:async(a,id)=>{if(a.status==='Draft'){a.category=id;cache(s);}else await updateNative(s,a,id);refresh(s);},
@@ -496,8 +501,8 @@ var FolioPlugin = (() => {
       for(const view of pdfViews(reader)){try{for(const node of view._iframeWindow.document.querySelectorAll('.folio-overlay'))node.remove();}catch{}}
     }
   }
-  async function start(uri){
-    stopped=false;rootURI=uri;FolioCore.setLanguage(readPref('language','zh-CN'));removeOwnedUI();
+  async function start(uri, addonVersion){
+    stopped=false;version=addonVersion;FolioCore.setLanguage(readPref('language','zh-CN'));removeOwnedUI();
     try{await loadKey(readPref('config',defaultConfig));}catch(e){Zotero.logError(e);}
     if(!readPref('manualFirst020',false)){pref('mode','Manual');pref('manualFirst020',true);}
     if(readPref('mode','Manual')==='Hybrid')pref('mode','AI');

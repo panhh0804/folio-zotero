@@ -5,7 +5,7 @@
 <p align="center"><strong>给论文高亮加上语义，把阅读整理成笔记。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.16-4263eb" alt="Version 1.0.16"></a>
+  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.17-4263eb" alt="Version 1.0.17"></a>
   <img src="https://img.shields.io/badge/Zotero-10.0.7%E2%80%9311.x-CC2936" alt="Zotero 10.0.7–11.x">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
@@ -136,7 +136,7 @@ Folio 是一款 Zotero 语义标注插件。在 PDF 阅读器中，为关键句�
 
 Folio 已收录于 [Zotero 中文社区插件商店](https://zotero-chinese.com/plugins/)（搜索 **Folio** 或 **知页**），也可在 [Zotero Plugins](https://zoteroplugins.org/p/folio-zotero) 查看评级报告和下载入口。中文社区的收录数据由 [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper) 维护。
 
-Folio **1.0.16** 支持 **Zotero 10.0.7 至 11.x**。本版已在 macOS 的 Zotero 11.0 上测试，旧版曾在 Zotero 10 上测试。Windows 和 Linux 尚未验证。
+Folio **1.0.17** 支持 **Zotero 10.0.7 至 11.x**。本版已在 macOS 的 Zotero 11.0 上测试，旧版曾在 Zotero 10 上测试。Windows 和 Linux 尚未验证。
 
 1. 从 [Releases](https://github.com/panhh0804/folio-zotero/releases) 获取已发布的 `.xpi` 安装包。若尚未提供发布包，可按下方步骤从源码构建。
 2. 在 Zotero 中打开「工具 → 插件」。
@@ -156,7 +156,7 @@ cd folio-zotero
 npm run verify
 ```
 
-安装包位于 `dist/Folio-1.0.16.xpi`。如需源码 ZIP，运行 `npm run package:source`。
+安装包位于 `dist/Folio-1.0.17.xpi`。如需源码 ZIP，运行 `npm run package:source`。
 
 </details>
 

@@ -459,3 +459,21 @@ test('two readers for one PDF keep independent panels and share draft changes',a
   assert.equal(a.cancelled,true);assert.equal(env.P._test.session(other,{}),b);
  }finally{env.P.stop();}
 });
+
+test('About Folio uses the installed version and opens GitHub only on request',async()=>{
+ const env=pluginEnv(),h=attachNotifierHarness(env),urls=[];
+ credentialHarness(env);
+ let api;
+ const mount=env.context.FolioPanel.mount;
+ env.context.FolioPanel.mount=(doc,s,actions)=>{api=actions;return mount();};
+ env.context.Zotero.launchURL=url=>urls.push(url);
+ await env.P.start('file:///fixture/','2.3.4');
+ try{
+  env.P._test.session(h.reader,{},false);
+  assert.equal(api.version,'2.3.4');
+  assert.deepEqual(urls,[]);
+  api.openProject();api.openFeedback();api.openStar();
+  const repo='https://github.com/panhh0804/folio-zotero';
+  assert.deepEqual(urls,[repo+'#readme',repo+'/issues',repo]);
+ }finally{env.P.stop();}
+});

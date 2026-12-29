@@ -184,6 +184,32 @@ var FolioPanel = (() => {
       if(state.mode!=='Manual'&&activeDrafts.length){const apply=button(t('保存选中草稿 ')+activeDrafts.filter(a=>a.selected).length,'folio-primary',async()=>{await flushComments();await api.apply(activeDrafts.filter(a=>a.selected));});apply.disabled=state.busy||!activeDrafts.some(a=>a.selected);footer.append(apply);}
       footer.append(button(t('导出笔记'),'folio-secondary',async()=>{await flushComments();await api.export({groupBy,commentsOnly,translations:exportTranslationEnabled?exportTranslations:'none',selected:[...selectedTranslations]});}));footerHost.append(footer);
     }
+    function about(){
+      const section=el('section','folio-about');
+      const heading=el('h2','',t('关于 Folio'));
+      if(api.version)heading.append(el('span','','v'+api.version));
+      const links=el('div','folio-about-links');
+      function action(label,open,shape){
+        const control=button(label,'',open);
+        const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 24 24');
+        svg.setAttribute('aria-hidden','true');
+        const path=doc.createElementNS(svg.namespaceURI,'path');
+        path.setAttribute('d',shape);
+        svg.append(path);
+        control.prepend(svg);
+        return control;
+      }
+      const project=action(t('项目主页'),api.openProject,'M3 10 12 3l9 7v10H15v-7H9v7H3Z');
+      const feedback=action(t('问题反馈'),api.openFeedback,'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM8 9h8M8 13h5');
+      const star=action('Star',api.openStar,'M12 2.5 15 9l7 .8-5.2 4.9 1.4 7L12 18l-6.2 3.7 1.4-7L2 9.8 9 9Z');
+      star.className='folio-star';
+      star.title=t('在 GitHub 上为 Folio 点 Star');
+      star.setAttribute('aria-label',star.title);
+      links.append(project,feedback,star);
+      section.append(heading,links);
+      return section;
+    }
     function settings(){
       const language=select([['zh-CN','简体中文'],['en-US','English']],state.language||'zh-CN',async value=>{try{await flushComments();captureSettings?.();await api.language(value);}catch(e){api.error(e);}});language.setAttribute('data-setting','language');body.append(field(t('界面语言'),language));
       body.append(el('h2','',t('模型')));
@@ -204,6 +230,7 @@ var FolioPanel = (() => {
       const row=el('div','folio-settings-actions');row.append(button(t('应用分类'),'folio-secondary',async()=>{await api.categories(FolioCore.categories(JSON.parse(editor.value)));render();}),button(t('导出配置'),'folio-text',()=>api.exportCategories()),button(t('恢复默认'),'folio-text',()=>{editor.value=JSON.stringify(FolioCore.defaults,null,2);}));body.append(row);
       const upload=input('','file');upload.accept='.json';upload.onchange=async()=>{try{editor.value=await upload.files[0].text();}catch(e){api.error(e);}};body.append(field(t('导入分类 JSON（导入后点击应用）'),upload));
       if(state.message)body.append(el('div',state.error?'folio-error':'folio-status',state.message));
+      body.append(about());
     }
     let pendingRefresh=false;
     function updateAnalysis(){

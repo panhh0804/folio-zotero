@@ -5,7 +5,7 @@
 <p align="center"><strong>Give your highlights meaning. Turn your reading into structured notes.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.16-4263eb" alt="Version 1.0.16"></a>
+  <a href="https://github.com/panhh0804/folio-zotero/releases"><img src="https://img.shields.io/badge/version-1.0.17-4263eb" alt="Version 1.0.17"></a>
   <img src="https://img.shields.io/badge/Zotero-10.0.7%E2%80%9311.x-CC2936" alt="Zotero 10.0.7–11.x">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
   <a href="https://zoteroplugins.org/p/folio-zotero"><img src="https://zoteroplugins.org/badge/folio-zotero.svg" alt="Zotero Plugins grade"></a>
@@ -136,7 +136,7 @@ Export includes translations that have already been generated. It does not make 
 
 Folio is listed in the [Zotero Chinese Community plugin store](https://zotero-chinese.com/plugins/) (search for **Folio** or **知页**). Its [Zotero Plugins page](https://zoteroplugins.org/p/folio-zotero) also provides a grade report and download links. The Chinese community listing uses catalog data maintained by [zotero-addons-scraper](https://github.com/syt2/zotero-addons-scraper).
 
-Folio **1.0.16** supports **Zotero 10.0.7 through 11.x**. Tested on macOS with Zotero 11.0. Earlier releases were tested on Zotero 10. Windows and Linux have not been verified.
+Folio **1.0.17** supports **Zotero 10.0.7 through 11.x**. Tested on macOS with Zotero 11.0. Earlier releases were tested on Zotero 10. Windows and Linux have not been verified.
 
 1. Download a published `.xpi` from [Releases](https://github.com/panhh0804/folio-zotero/releases). If no release package is available yet, build from source using the instructions below.
 2. In Zotero, open **Tools → Plugins**.
@@ -156,7 +156,7 @@ cd folio-zotero
 npm run verify
 ```
 
-The installation package is written to `dist/Folio-1.0.16.xpi`. Run `npm run package:source` if you also need a source ZIP.
+The installation package is written to `dist/Folio-1.0.17.xpi`. Run `npm run package:source` if you also need a source ZIP.
 
 </details>
 
